@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Panel Login & Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .card { width: 100%; max-width: 420px; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .card-wide { max-width: 760px; }
+    h2, h3 { margin: 0 0 10px; }
+    .sub { font-size: 12px; color: #94a3b8; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; color: #cbd5e1; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+    button { width: 100%; padding: 11px; margin-top: 14px; border-radius: 8px; border: none; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; width: auto; margin: 0; padding: 7px 12px; font-size: 12px; }
+    .btn-sm { width: auto; margin: 0; padding: 6px 10px; font-size: 12px; background: #334155; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .hidden { display: none !important; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #334155; padding-bottom: 12px; margin-bottom: 14px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .bg-admin { background: #7c3aed; color: #fff; }
+    .bg-user { background: #0284c7; color: #fff; }
+    .bg-ok { background: #15803d; color: #fff; }
+    .bg-off { background: #b91c1c; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .stat .lbl { font-size: 11px; color: #94a3b8; }
+    .stat .val { font-size: 15px; font-weight: 700; margin-top: 4px; color: #38bdf8; word-break: break-word; }
+    .table-wrap { overflow-x: auto; border: 1px solid #334155; border-radius: 10px; margin-top: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #0f172a; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #1e293b; text-align: left; white-space: nowrap; }
+    th { background: #0b1220; color: #93c5fd; }
+    .row-form { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .row-form input { flex: 1; min-width: 120px; }
+    .err { color: #fca5a5; font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <div class="card" id="loginView">
+    <h2>Masuk ke Panel</h2>
+    <div class="sub">
+      Akun tes bawaan:<br>
+      • Admin: <b>admin</b> / <b>1234</b><br>
+      • User: <b>budi</b> / <b>1234</b>
+    </div>
+
+    <form id="loginForm">
+      <label>Username</label>
+      <input id="inpUser" type="text" placeholder="Ketik admin atau budi" required />
+
+      <label>Password</label>
+      <input id="inpPass" type="password" placeholder="Ketik 1234" required />
+
+      <button class="btn-primary" type="submit">Masuk Dashboard</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+
+  <!-- HALAMAN DASHBOARD -->
+  <div class="card card-wide hidden" id="dashView">
+    <div class="topbar">
+      <div>
+        <h3 style="margin:0;">Dashboard <span id="roleBadge" class="badge"></span></h3>
+        <div class="sub" style="margin:4px 0 0;">Login sebagai: <b id="activeName"></b></div>
+      </div>
+      <button class="btn-danger" id="btnLogout">Keluar</button>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="lbl">Tanggal Hari Ini</div>
+        <div class="val" id="liveDate">-</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Jam Sekarang</div>
+        <div class="val" id="liveTime">-</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Total Riwayat Login</div>
+        <div class="val" id="totalLogs">0</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Status Penyimpanan</div>
+        <div class="val" style="color:#4ade80;">Lokal Browser</div>
+      </div>
+    </div>
+
+    <!-- BAGIAN KHUSUS ADMIN -->
+    <div id="adminSection" class="hidden" style="margin-bottom:18px;">
+      <h3>Kelola Daftar User (Khusus Admin)</h3>
+      <div class="row-form">
+        <input id="newUser" type="text" placeholder="Username baru" />
+        <input id="newPass" type="text" placeholder="Password baru" />
+        <button class="btn-sm btn-green" id="btnAddUser">+ Tambah</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIWAYAT LOGIN -->
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Riwayat Waktu & Perangkat</h3>
+      <button class="btn-sm hidden" id="btnClearLogs">Bersihkan Log</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Jam</th>
+            <th>User</th>
+            <th>Role</th>
+            <th>Perangkat</th>
+          </tr>
+        </thead>
+        <tbody id="logsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Data awal disimpan di localStorage supaya tidak hilang saat refresh
+    const DEFAULT_USERS = [
+      { user: 'admin', pass: '1234', role: 'admin', aktif: true },
+      { user: 'budi',  pass: '1234', role: 'user',  aktif: true }
+    ];
+
+    function loadUsers() {
+      const saved = localStorage.getItem('panel_users');
+      return saved ? JSON.parse(saved) : DEFAULT_USERS;
+    }
+    function saveUsers(list) { localStorage.setItem('panel_users', JSON.stringify(list)); }
+
+    function loadLogs() {
+      const saved = localStorage.getItem('panel_logs');
+      return saved ? JSON.parse(saved) : [];
+    }
+    function saveLogs(list) { localStorage.setItem('panel_logs', JSON.stringify(list)); }
+
+    let currentSession = null;
+
+    // Jam & tanggal real-time
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveDate').textContent = now.toLocaleDateString('id-ID', {
+        weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+      });
+      document.getElementById('liveTime').textContent = now.toLocaleTimeString('id-ID');
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getShortDevice() {
+      const ua = navigator.userAgent;
+      if (/Android/i.test(ua)) return 'Android / Browser';
+      if (/iPhone|iPad/i.test(ua)) return 'iPhone / Safari';
+      if (/Windows/i.test(ua)) return 'PC Windows';
+      return 'Perangkat Lain';
+    }
+
+    function renderDashboard() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashView').classList.remove('hidden');
+
+      document.getElementById('activeName').textContent = currentSession.user;
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = currentSession.role.toUpperCase();
+      badge.className = 'badge ' + (currentSession.role === 'admin' ? 'bg-admin' : 'bg-user');
+
+      const isAdmin = currentSession.role === 'admin';
+      document.getElementById('adminSection').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnClearLogs').classList.toggle('hidden', !isAdmin);
+
+      renderUsers();
+      renderLogs();
+    }
+
+    function renderUsers() {
+      const users = loadUsers();
+      const tbody = document.getElementById('usersTable');
+      tbody.innerHTML = '';
+      users.forEach((u, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><b>${u.user}</b></td>
+          <td>${u.role}</td>
+          <td><span class="badge ${u.aktif ? 'bg-ok' : 'bg-off'}">${u.aktif ? 'AKTIF' : 'BLOKIR'}</span></td>
+          <td>
+            ${u.role === 'admin' ? '-' : `<button class="btn-sm" onclick="toggleUser(${i})">${u.aktif ? 'Blokir' : 'Aktifkan'}</button>`}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.toggleUser = function(index) {
+      const users = loadUsers();
+      users[index].aktif = !users[index].aktif;
+      saveUsers(users);
+      renderUsers();
+    };
+
+    function renderLogs() {
+      const logs = loadLogs();
+      document.getElementById('totalLogs').textContent = logs.length;
+      const tbody = document.getElementById('logsTable');
+      tbody.innerHTML = '';
+      logs.slice().reverse().forEach((l) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${l.tgl}</td>
+          <td>${l.jam}</td>
+          <td><b>${l.user}</b></td>
+          <td>${l.role}</td>
+          <td>${l.dev}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Login
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const uVal = document.getElementById('inpUser').value.trim();
+      const pVal = document.getElementById('inpPass').value.trim();
+      const err = document.getElementById('loginErr');
+      err.textContent = '';
+
+      const users = loadUsers();
+      const found = users.find((x) => x.user === uVal && x.pass === pVal);
+      if (!found) {
+        err.textContent = 'Username atau password salah.';
+        return;
+      }
+      if (!found.aktif) {
+        err.textContent = 'Akun ini sedang diblokir oleh Admin.';
+        return;
+      }
+
+      const now = new Date();
+      const logs = loadLogs();
+      logs.push({
+        tgl: now.toLocaleDateString('id-ID'),
+        jam: now.toLocaleTimeString('id-ID'),
+        user: found.user,
+        role: found.role,
+        dev: getShortDevice()
+      });
+      saveLogs(logs);
+
+      currentSession = found;
+      renderDashboard();
+    });
+
+    // Tambah User (Admin)
+    document.getElementById('btnAddUser').addEventListener('click', () => {
+      const u = document.getElementById('newUser').value.trim();
+      const p = document.getElementById('newPass').value.trim();
+      if (!u || !p) return;
+      const users = loadUsers();
+      if (users.some((x) => x.user === u)) return alert('Username sudah ada!');
+      users.push({ user: u, pass: p, role: 'user', aktif: true });
+      saveUsers(users);
+      document.getElementById('newUser').value = '';
+      document.getElementById('newPass').value = '';
+      renderUsers();
+    });
+
+    // Bersihkan Log (Admin)
+    document.getElementById('btnClearLogs').addEventListener('click', () => {
+      if (confirm('Hapus semua riwayat login?')) {
+        saveLogs([]);
+        renderLogs();
+      }
+    });
+
+    // Logout
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      currentSession = null;
+      document.getElementById('dashView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('inpPass').value = '';
+    });
+  </script>
+</body>
+</html>
